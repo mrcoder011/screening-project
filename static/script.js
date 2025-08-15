@@ -1,7 +1,5 @@
-// static/script.js
-
 document.getElementById('screening-form').addEventListener('submit', async function(event) {
-    event.preventDefault(); // Prevent the default form submission
+    event.preventDefault();
 
     const form = event.target;
     const formData = new FormData(form);
@@ -10,11 +8,17 @@ document.getElementById('screening-form').addEventListener('submit', async funct
     const resultText = document.getElementById('result-text');
     const loader = document.getElementById('loader');
     const analyzeBtn = document.getElementById('analyze-btn');
+    const skillsBreakdown = document.getElementById('skills-breakdown');
+    const matchedSkillsList = document.getElementById('matched-skills-list');
+    const missingSkillsList = document.getElementById('missing-skills-list');
 
-    // Show loader and disable button
+    // Reset display
     resultContainer.classList.remove('hidden');
     loader.classList.remove('hidden');
     resultText.innerHTML = '';
+    skillsBreakdown.classList.add('hidden');
+    matchedSkillsList.innerHTML = '';
+    missingSkillsList.innerHTML = '';
     analyzeBtn.disabled = true;
     analyzeBtn.textContent = 'Analyzing...';
 
@@ -30,32 +34,31 @@ document.getElementById('screening-form').addEventListener('submit', async funct
         }
 
         const data = await response.json();
-        const finalPercentage = data.match_percentage;
-        const skillScore = data.skill_score;
-        const experienceScore = data.experience_score;
+        const percentage = data.match_percentage;
+        const matchedSkills = data.matched_skills || [];
+        const missingSkills = data.missing_skills || [];
 
-        // The core logic from your request, now using the final weighted score
-        if (finalPercentage >= 80) {
-            resultText.innerHTML = `
-                <div style="color: #28a745; font-size: 24px; font-weight: bold;">Strong Match: ${finalPercentage}%</div>
-                <hr style="margin: 15px 0;">
-                <div><strong>Skill Match:</strong> ${skillScore}%</div>
-                <div><strong>Experience Match:</strong> ${experienceScore}%</div>
-            `;
-        } else {
-            resultText.innerHTML = `
-                <div style="color: #dc3545; font-weight: bold;">Not a strong match for this role.</div>
-                <div style="font-size: 24px; margin: 10px 0;">Overall Match: ${finalPercentage}%</div>
-                <hr style="margin: 15px 0;">
-                <div><strong>Skill Match:</strong> ${skillScore}%</div>
-                <div><strong>Experience Match:</strong> ${experienceScore}%</div>
-            `;
-        }
+        // Show percentage
+        resultText.innerHTML = `Skill Match Score: <span style="font-size: 20px; color: ${percentage >= 50 ? '#28a745' : '#dc3545'}">${percentage}%</span>`;
+
+        // Show skills breakdown
+        skillsBreakdown.classList.remove('hidden');
+        matchedSkills.forEach(skill => {
+            let li = document.createElement('li');
+            li.textContent = skill;
+            li.style.color = 'green';
+            matchedSkillsList.appendChild(li);
+        });
+        missingSkills.forEach(skill => {
+            let li = document.createElement('li');
+            li.textContent = skill;
+            li.style.color = 'red';
+            missingSkillsList.appendChild(li);
+        });
 
     } catch (error) {
         resultText.innerHTML = `<span style="color: #dc3545;">Error: ${error.message}</span>`;
     } finally {
-        // Hide loader and re-enable button
         loader.classList.add('hidden');
         analyzeBtn.disabled = false;
         analyzeBtn.textContent = 'Analyze';

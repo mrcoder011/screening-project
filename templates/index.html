@@ -3,47 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Screener</title>
+    <title>Resume Skill Match</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-
     <div class="container">
-        <header>
-            <h1>Resume Screening Tool</h1>
-            <p>Upload a resume (PDF) and enter job details to see the match percentage.</p>
-        </header>
+        <h1>Resume Skill Match Tool</h1>
+        <form id="screening-form" enctype="multipart/form-data">
+            <label for="resume">Upload Resume (PDF):</label>
+            <input type="file" name="resume" id="resume" required><br>
 
-        <main>
-            <form id="screening-form">
-                <div class="form-group">
-                    <label for="skills">Required Skills</label>
-                    <textarea id="skills" name="skills" rows="5" placeholder="e.g., Python, JavaScript, SQL, Machine Learning, Team Leadership..."></textarea>
-                </div>
+            <label for="skills">Key Skills (comma separated):</label>
+            <textarea name="skills" id="skills" rows="2" required></textarea><br>
 
-                <div class="form-group">
-                    <label for="description">Job Description / Experience</label>
-                    <textarea id="description" name="description" rows="10" placeholder="Paste the full job description or required experience here..."></textarea>
-                </div>
+            <button type="submit" id="analyze-btn">Analyze</button>
+        </form>
 
-                <div class="form-group">
-                    <label for="resume">Upload Resume (PDF only)</label>
-                    <input type="file" id="resume" name="resume" accept=".pdf" required>
-                </div>
-                
-                <button type="submit" id="analyze-btn">Analyze</button>
-            </form>
+        <div id="result-container" class="hidden">
+            <div id="loader" class="hidden">Analyzing...</div>
+            <div id="result-text"></div>
 
-            <div id="result-container" class="hidden">
-                <h2>Screening Result</h2>
-                <div id="loader" class="loader hidden"></div>
-                <div id="result-text"></div>
+            <div id="skills-breakdown" class="hidden">
+                <h3>Matched Skills</h3>
+                <ul id="matched-skills-list"></ul>
+
+                <h3>Missing Skills</h3>
+                <ul id="missing-skills-list"></ul>
             </div>
-        </main>
-
-        <footer>
-            <p>&copy; 2025 AI-Powered Resume Screener</p>
-        </footer>
+        </div>
     </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
